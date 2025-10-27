@@ -1,0 +1,105 @@
+#+TITLE: Mirage
+
+* Overview
+
+Mirage is a PostgreSQL schema diff tool that compares two databases
+and generates the DDL statements needed to bring them into sync. It's
+designed to be a portable, modern replacement for [[https://github.com/djrobstep/migra][migra]], which
+unfortunately hasn't been maintained in years.
+
+* Why Another Schema Diff Tool?
+
+All the diff tools I tested were hard to run (something should not
+require Docker to run) and incomplete in terms of its compliance with
+Postgres. Ordering drops without cascade and domain changes were
+crucial for my workflow, and those were just not supported.
+
+migra was great while it lasted, but it's been abandoned. We needed something that:
+- Actually compiles to a single binary
+- Doesn't require Python and its beautiful package management
+- Maintains proper DDL ordering (drops before adds, etc.)
+- Has improved coverage of features Postgres has (migra does not support comments nor domains)
+- Can be easily distributed and deployed
+
+* Features
+
+- Compare schemas between two PostgreSQL databases
+- Detect added, dropped, and modified columns
+- Generate properly ordered DDL statements
+- Support for column ordering and positioning
+- SSL/TLS connection support
+- Granularity control: single table or entire schema diff modes
+
+* Current Status
+
+Early development; the core column diffing logic is functional. We are initially aiming for:
+- Relation and view creations
+- Attribute (ie. column) additions and deletions
+- Data type changes
+- Nullable constraint changes
+- Default value changes
+- Attribute reordering detection (important for views)
+
+* Roadmap
+
+Future work includes:
+- Table creation and deletion detection
+- Primary key, foreign key, and unique constraint diffing
+- Comments
+- Domains and types
+- General constraints (constrint triggers, checks and all the jazz)
+- Index comparison and generation
+- View, function, and trigger support
+- Sequence diffing
+- Better error handling and reporting
+- Configuration file support
+- Output formatting options (raw DDL, migration files, etc.)
+
+* Installation
+
+#+begin_src bash
+cargo build --release
+#+end_src
+
+The binary will be in =target/release/mirage=.
+
+* Usage
+
+Set up your environment variables:
+
+#+begin_src bash
+export SOURCE_USER=admin
+export SOURCE_PASSWORD=mypass
+export SOURCE_HOST=db1.example.com
+export SOURCE_PORT=5432
+export SOURCE_DBNAME=production
+
+export TARGET_USER=admin
+export TARGET_PASSWORD=localpass
+export TARGET_HOST=localhost
+export TARGET_PORT=5432
+export TARGET_DBNAME=staging
+#+end_src
+
+Then run:
+
+#+begin_src bash
+cargo run
+#+end_src
+
+Or if you've built the release binary:
+
+#+begin_src bash
+./target/release/mirage
+#+end_src
+
+* Why Rust?
+
+Honestly, I would write this in Ocaml. But the young yearn for Rust
+nowadays, so it's a lost battle.
+
+* Contributing
+
+This is early days; contributions welcome. The codebase is
+intentionally kept functional and composable. If you're adding
+features, try to maintain that style.
